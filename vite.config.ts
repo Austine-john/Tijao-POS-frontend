@@ -12,9 +12,13 @@ export default defineConfig(({ command }) => ({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   // Production: Frappe serves the build from apps/tijao_pos/tijao_pos/public/frontend
   // at /assets/tijao_pos/frontend/. Dev: Vite serves from /.
-  base: command === "build" ? "/assets/tijao_pos/frontend/" : "/",
+  // VITE_BASE / VITE_ASSETS_DIR let the Vercel build serve from / without colliding with
+  // the backend's /assets proxy (see vercel.json).
+  base: command === "build" ? (process.env.VITE_BASE ?? "/assets/tijao_pos/frontend/") : "/",
   build: {
-    outDir: path.join(APP_DIR, "public/frontend"),
+    // Docker builds set BUILD_OUT_DIR so the frontend image never needs the bench on disk.
+    outDir: process.env.BUILD_OUT_DIR ?? path.join(APP_DIR, "public/frontend"),
+    assetsDir: process.env.VITE_ASSETS_DIR ?? "assets",
     emptyOutDir: true,
     sourcemap: false,
   },

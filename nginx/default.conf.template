@@ -1,0 +1,49 @@
+server {
+    listen 8080;
+    server_name _;
+    client_max_body_size 50m;
+
+    root /usr/share/nginx/html;
+
+    # Resolve upstreams lazily (Docker DNS) so nginx starts even if the backend is down
+    # or restarting; /pos then loads and the app shows its own "no connection" state.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $backend ${BACKEND_URL};
+    set $socketio ${SOCKETIO_URL};
+
+    location = /healthz { access_log off; return 200 "ok\n"; }
+
+    # Built SPA bundle (hashed filenames -> cache forever). Must win over the /assets/ proxy.
+    location ^~ /assets/tijao_pos/frontend/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # The app lives under /pos; every deep link returns index.html (never cached, so
+    # a new deploy is picked up immediately).
+    location = / { return 302 /pos; }
+    location /pos {
+        add_header Cache-Control "no-cache";
+        try_files /assets/tijao_pos/frontend/index.html =404;
+    }
+
+    location /socket.io {
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Frappe-Site-Name ${SITE_NAME};
+        proxy_set_header Origin $scheme://$http_host;
+        proxy_pass $socketio;
+    }
+
+    location ~ ^/(api|assets|files|private)/ {
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Frappe-Site-Name ${SITE_NAME};
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+        proxy_pass $backend;
+    }
+}
