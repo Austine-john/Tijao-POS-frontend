@@ -6,9 +6,9 @@
   "outputDirectory": "dist",
   "redirects": [{ "source": "/", "destination": "/pos", "permanent": false }],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://API.EXAMPLE.COM/api/:path*" },
-    { "source": "/files/:path*", "destination": "https://API.EXAMPLE.COM/files/:path*" },
-    { "source": "/private/:path*", "destination": "https://API.EXAMPLE.COM/private/:path*" },
+    { "source": "/api/:path*", "destination": "https://api.13-140-164-68.sslip.io/api/:path*" },
+    { "source": "/files/:path*", "destination": "https://api.13-140-164-68.sslip.io/files/:path*" },
+    { "source": "/private/:path*", "destination": "https://api.13-140-164-68.sslip.io/private/:path*" },
     { "source": "/pos/:path*", "destination": "/index.html" },
     { "source": "/pos", "destination": "/index.html" }
   ],
